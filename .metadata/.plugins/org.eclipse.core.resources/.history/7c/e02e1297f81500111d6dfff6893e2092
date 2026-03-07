@@ -1,0 +1,15 @@
+package com.example.repository;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+
+import com.example.entity.TodoEntity;
+
+@EnableJpaRepositories(basePackages = "com.example.repository")
+public interface TodoRepository extends JpaRepository<TodoEntity, Long>{
+    public static void main(String[] args) {
+        SpringApplication.run(TodoRepository.class, args);
+    }
+}
