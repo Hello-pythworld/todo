@@ -2,6 +2,7 @@ package com.example.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TodoRepository extends JpaRepository<Todo, Long> {
+import com.example.entity.TodoEntity;
 
-}
+public interface TodoRepository extends JpaRepository<TodoEntity, Long>{
+    }
