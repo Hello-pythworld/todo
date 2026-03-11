@@ -8,8 +8,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 public class TodoEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,21 +33,6 @@ public class TodoEntity {
 	public void preUpdate() {
 		this.updatedAt = LocalDateTime.now();
 	}
-	//Getter & Setter
-	public Long getId() { return id; }
-	public void setId(Long id) {this.id = id; }
-	
-	public String getTitle() { return title; }
-	public void setTitle(String title) {this.title = title;}
-	
-	public String getDescription() {return description; }
-	public void setDescription(String description) {this.description = description; }
-	
-	public boolean isCompleted() { return isCompleted; }
-	public void setCompleted(boolean completed) {isCompleted = completed; }
-	
-	public LocalDateTime getCreatedAt() { return createdAt; }
-	public LocalDateTime getUpdatedAt() { return updatedAt; }
 	
 	}
 

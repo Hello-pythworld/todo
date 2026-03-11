@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo List</title>
+</head>
+<body>
+    <h2>Todo List</h2>
+
+    <!-- 로그아웃 버튼 -->
+    <form th:action="@{/auth/logout}" method="post">
+        <button type="submit">로그아웃</button>
+    </form>
+
+    <!-- Todo 입력 폼 -->
+    <form id="todoForm">
+        <input type="text" id="title" placeholder="제목 입력"/>
+        <input type="text" id="description" placeholder="내용 입력"/>
+        <button type="button" onclick="createTodo()">추가</button>
+    </form>
+
+    <!-- Todo 목록 -->
+    <ul id="todoList"></ul>
+
+    <script>
+        // 전체 조회
+        function loadTodos() {
+            fetch('/api/todos')
+                .then(res => res.json())
+                .then(todos => {
+                    const list = document.getElementById('todoList');
+                    list.innerHTML = '';
+                    todos.forEach(todo => {
+                        list.innerHTML += `
+                            <li>
+                                <span>${todo.title} - ${todo.description}</span>
+                                <button onclick="toggleTodo(${todo.id})">
+                                    ${todo.completed ? '✅' : '⬜'}
+                                </button>
+                                <button onclick="deleteTodo(${todo.id})">🗑️</button>
+                            </li>`;
+                    });
+                });
+        }
+
+        // 생성
+        function createTodo() {
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            fetch('/api/todos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description })
+            }).then(() => loadTodos());
+        }
+
+        // 완료 토글
+        function toggleTodo(id) {
+            fetch(`/api/todos/${id}/toggle`, { method: 'PATCH' })
+                .then(() => loadTodos());
+        }
+
+        // 삭제
+        function deleteTodo(id) {
+            fetch(`/api/todos/${id}`, { method: 'DELETE' })
+                .then(() => loadTodos());
+        }
+
+        // 페이지 로드시 자동 조회
+        loadTodos();
+    </script>
+</body>
+</html>
