@@ -1,34 +1,218 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>로그인</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .card h1 {
+      font-size: 24px;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .card p.subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    input.error {
+      border-color: #e74c3c;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 18px;
+      user-select: none;
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: #e74c3c;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-msg.show { display: block; }
+
+    /* Spring Security 에러 */
+    .alert-error {
+      background: #fdecea;
+      color: #e74c3c;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-submit:hover { opacity: 0.9; }
+
+    .footer-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #888;
+    }
+
+    .footer-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
-    <h2>로그인</h2>
+  <div class="card">
+    <h1>📝 Todo List</h1>
+    <p class="subtitle">다시 만나서 반가워요!</p>
 
-    <!-- 회원가입 완료 메시지 -->
-    <div th:if="${successMessage}" style="color: green; margin-bottom: 10px;">
-        <p th:text="${successMessage}"></p>
+    <!-- Spring Security 로그인 실패 에러 -->
+    <div class="alert-error" th:if="${param.error}">
+      아이디 또는 비밀번호가 올바르지 않습니다.
     </div>
 
-    <!-- 로그인 실패 메시지 -->
-    <div th:if="${param.error}" style="color: red; margin-bottom: 10px;">
-        <p>아이디 또는 비밀번호가 올바르지 않습니다.</p>
+    <!-- Spring Security 로그아웃 성공 메시지 -->
+    <div th:if="${param.logout}" style="background:#eafaf1;color:#2ecc71;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:16px;text-align:center;">
+      로그아웃 되었습니다.
     </div>
 
-    <form th:action="@{/auth/login-process}" method="post">
-        <div>
-            <label>아이디</label>
-            <input type="text" name="username" placeholder="아이디 입력"/>
+   <form th:action="@{/auth/login-process}" method="post" onsubmit="return validateLogin()">
+
+      <div class="form-group">
+        <label>아이디</label>
+        <input type="text" id="username" name="username" placeholder="아이디 입력" />
+        <div class="error-msg" id="err-username">아이디를 입력해주세요.</div>
+      </div>
+
+      <div class="form-group">
+        <label>비밀번호</label>
+        <div class="input-wrap">
+          <input type="password" id="password" name="password" placeholder="비밀번호 입력" />
+          <span class="toggle-pw" onclick="togglePassword('password', this)">👁️</span>
         </div>
-        <div>
-            <label>비밀번호</label>
-            <input type="password" name="password" placeholder="비밀번호 입력"/>
-        </div>
-        <button type="submit">로그인</button>
+        <div class="error-msg" id="err-password">비밀번호를 입력해주세요.</div>
+      </div>
+
+      <button type="submit" class="btn-submit">로그인</button>
     </form>
 
-    <a href="/auth/register">계정이 없으신가요? 회원가입</a>
+    <div class="footer-link">
+      계정이 없으신가요? <a href="/auth/register">회원가입</a>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword(inputId, icon) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        icon.textContent = '👁️';
+      }
+    }
+
+    function validateLogin() {
+      let valid = true;
+
+      const username = document.getElementById('username');
+      const password = document.getElementById('password');
+
+      // 아이디 검사
+      if (!username.value.trim()) {
+        username.classList.add('error');
+        document.getElementById('err-username').classList.add('show');
+        valid = false;
+      } else {
+        username.classList.remove('error');
+        document.getElementById('err-username').classList.remove('show');
+      }
+
+      // 비밀번호 검사
+      if (!password.value.trim()) {
+        password.classList.add('error');
+        document.getElementById('err-password').classList.add('show');
+        valid = false;
+      } else {
+        password.classList.remove('error');
+        document.getElementById('err-password').classList.remove('show');
+      }
+
+      return valid;
+    }
+  </script>
 </body>
 </html>

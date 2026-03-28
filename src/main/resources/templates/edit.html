@@ -2,6 +2,8 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <title>Todo 수정</title>
 </head>
 <body>
@@ -39,9 +41,10 @@
 </form>
 
 <script th:inline="javascript">
-    const todoId = [[${todoId}]];  // Thymeleaf에서 id 주입
+    const todoId = [[${todoId}]];
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
-    // 페이지 로드 시 기존 데이터 불러오기
     async function loadTodo() {
         const res = await fetch(`/api/todos/${todoId}`);
         const todo = await res.json();
@@ -53,7 +56,6 @@
         document.getElementById('dueDate').value = todo.dueDate || '';
     }
 
-    // 폼 제출 시 PUT 요청
     document.getElementById('editForm').addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -66,8 +68,11 @@
         };
 
         const res = await fetch(`/api/todos/${todoId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'PATCH',                              // ✅ PUT → PATCH
+            headers: {
+                'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken                  // ✅ CSRF 헤더 추가
+            },
             body: JSON.stringify(body)
         });
 
