@@ -41,7 +41,7 @@
 </form>
 
 <script th:inline="javascript">
-    const todoId = [[${todoId}]];
+	const todoId = /*[[${todoId}]]*/ 0;
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
