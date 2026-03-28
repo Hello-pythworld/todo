@@ -1,0 +1,22 @@
+# 빌드 결과물
+/target/
+*.jar
+*.war
+
+# IDE 설정
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# 환경 설정 (⚠️ DB 비밀번호 등 민감 정보)
+src/main/resources/application.properties
+src/main/resources/application.yml
+
+# OS 파일
+.DS_Store
+Thumbs.db
+
+# 메타 데이터 폴더
+.metadata/

@@ -1,5 +1,6 @@
 package com.example.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.Getter;
@@ -15,6 +16,8 @@ public class TodoResponseDTO {
 	private boolean completed;
 	private LocalDateTime createdAt;
 
-	
+	private String priority;
+	private String category;
+	private LocalDate dueDate;
 	
 }

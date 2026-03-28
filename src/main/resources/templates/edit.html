@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo 수정</title>
+</head>
+<body>
+
+<h2>Todo 수정</h2>
+
+<form id="editForm">
+    <div>
+        <label>제목</label>
+        <input type="text" id="title" required />
+    </div>
+    <div>
+        <label>설명</label>
+        <textarea id="description"></textarea>
+    </div>
+    <div>
+        <label>우선순위</label>
+        <select id="priority">
+            <option value="HIGH">높음</option>
+            <option value="MEDIUM">중간</option>
+            <option value="LOW">낮음</option>
+        </select>
+    </div>
+    <div>
+        <label>카테고리</label>
+        <input type="text" id="category" />
+    </div>
+    <div>
+        <label>마감일</label>
+        <input type="date" id="dueDate" />
+    </div>
+
+    <button type="submit">저장</button>
+    <a href="/">취소</a>
+</form>
+
+<script th:inline="javascript">
+    const todoId = [[${todoId}]];  // Thymeleaf에서 id 주입
+
+    // 페이지 로드 시 기존 데이터 불러오기
+    async function loadTodo() {
+        const res = await fetch(`/api/todos/${todoId}`);
+        const todo = await res.json();
+
+        document.getElementById('title').value = todo.title;
+        document.getElementById('description').value = todo.description || '';
+        document.getElementById('priority').value = todo.priority || 'MEDIUM';
+        document.getElementById('category').value = todo.category || '';
+        document.getElementById('dueDate').value = todo.dueDate || '';
+    }
+
+    // 폼 제출 시 PUT 요청
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const body = {
+            title: document.getElementById('title').value,
+            description: document.getElementById('description').value,
+            priority: document.getElementById('priority').value,
+            category: document.getElementById('category').value,
+            dueDate: document.getElementById('dueDate').value || null
+        };
+
+        const res = await fetch(`/api/todos/${todoId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+            alert('수정 완료!');
+            window.location.href = '/';
+        } else {
+            alert('수정 실패. 다시 시도해주세요.');
+        }
+    });
+
+    loadTodo();
+</script>
+
+</body>
+</html>
